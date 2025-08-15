@@ -1,7 +1,6 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
-import * as nodeCrypto from 'crypto';
-(global as any).crypto = nodeCrypto;
+import crypto from 'crypto';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
