@@ -4,16 +4,16 @@ FROM node:22 AS build
 # Set working directory
 WORKDIR /app
 
-# Copy package.json and package-lock.json
+# Copy package.json and lock file
 COPY package*.json ./
 
-# Install dependencies
+# Install dependencies (using clean install for reproducibility)
 RUN npm ci --legacy-peer-deps
 
-# Copy rest of the source code
+# Copy source code
 COPY . .
 
-# Build the NestJS app (compiles TypeScript into dist/)
+# Build the app (compiles TypeScript into dist/)
 RUN npm run build
 
 
@@ -27,6 +27,9 @@ WORKDIR /app
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 COPY package*.json ./
+
+# Copy environment variables file (optional, better use Docker secrets/ENV)
+COPY .env .env
 
 # Expose NestJS default port
 EXPOSE 3000
