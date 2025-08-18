@@ -1,21 +1,35 @@
-# Step 1: Use Node.js base image
-FROM node:latest
+# -------- Stage 1: Build the NestJS app --------
+FROM node:22 AS build
 
-# Step 2: Set working directory
+# Set working directory
 WORKDIR /app
 
-# Step 3: Copy package files and install dependencies
+# Copy package.json and package-lock.json
 COPY package*.json ./
-RUN npm install --legacy-peer-deps
 
-# Step 4: Copy the rest of the source code
+# Install dependencies
+RUN npm ci --legacy-peer-deps
+
+# Copy rest of the source code
 COPY . .
 
-# Step 5: Build Next.js app
+# Build the NestJS app (compiles TypeScript into dist/)
 RUN npm run build
 
-# Step 6: Expose the port
+
+# -------- Stage 2: Run the NestJS app --------
+FROM node:22-slim
+
+# Set working directory
+WORKDIR /app
+
+# Copy only necessary files from build stage
+COPY --from=build /app/node_modules ./node_modules
+COPY --from=build /app/dist ./dist
+COPY package*.json ./
+
+# Expose NestJS default port
 EXPOSE 3000
 
-# Step 7: Start Next.js
-CMD ["npm", "start"]
+# Run the app in production mode
+CMD ["node", "dist/main.js"]
