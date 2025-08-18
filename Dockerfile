@@ -28,8 +28,8 @@ COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 COPY package*.json ./
 
-# Copy environment variables file (optional, better use Docker secrets/ENV)
-COPY .env .env
+# # Copy environment variables file (optional, better use Docker secrets/ENV)
+# COPY .env .env
 
 # Expose NestJS default port
 EXPOSE 3000
